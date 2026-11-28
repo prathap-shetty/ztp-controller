@@ -2,3 +2,16 @@
 feature lacp
 feature lldp
 feature interface-vlan
+{# Uplinks: a label ending in "-uplink" (set by the device type) or an uplink tag. #}
+{% set uplink_tags = ["spine-uplink", "spine-a-uplink", "spine-b-uplink"] %}
+{% for interface in interfaces.values() if interface.label.endswith("-uplink") or interface.tags | select("in", uplink_tags) | list %}
+interface {{ interface.name }}
+{% if interface.description %}
+  description {{ interface.description }}
+{% endif %}
+{% if interface.address %}
+  no switchport
+  ip address {{ interface.address }}
+{% endif %}
+  no shutdown
+{% endfor %}
