@@ -122,7 +122,7 @@ class NetBoxInventoryProvider(InventoryProvider):
         raise InventoryUnavailable()
 
     def _interfaces(self, device_id: str, management: str) -> tuple[InterfaceIntent, ...]:
-        """Interfaces other than management that have IPv4 addresses or tags."""
+        """Interfaces other than management that have IPv4 addresses, tags or a label."""
         records = self._list("dcim/interfaces/", {"device_id": device_id, "limit": 1000})
         addresses = self._list(
             "ipam/ip-addresses/", {"device_id": device_id, "family": 4, "limit": 1000}
@@ -144,11 +144,13 @@ class NetBoxInventoryProvider(InventoryProvider):
                     continue
                 tags = sorted(tag["slug"] for tag in record.get("tags") or [])
                 ipv4 = sorted(by_name.get(name, []))
-                if tags or ipv4:
+                label = record.get("label") or ""
+                if tags or ipv4 or label:
                     interfaces.append(
                         InterfaceIntent(
                             name=name,
                             description=record.get("description") or "",
+                            label=label,
                             tags=tags,
                             ipv4=ipv4,
                         )

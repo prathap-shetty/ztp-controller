@@ -224,8 +224,8 @@ IOS XE, IOS XR and EOS contexts must not contain `target_nxos`, `image` or
 
 ### Extra interfaces for templates (optional)
 
-Interfaces other than management that have an IPv4 address or a tag, such as
-`Loopback0` or uplinks tagged `uplink`, are passed to templates as `interfaces`
+Interfaces other than management that have an IPv4 address, a tag or a label,
+such as `Loopback0` or uplinks labelled `spine-a-uplink` in the device type, are passed to templates as `interfaces`
 (see *Interface addresses and tags* in the [user guide](ztp-lite-user-guide.md)).
 Assign IPv4 addresses to the interface as usual; the prefix length becomes the
 subnet mask. Keep descriptions to one printable line. The token needs read access
@@ -289,7 +289,7 @@ model and platform, the failed step and a reason. Common ones:
 | `invalid_image_checksum` | NX-OS SHA-256 malformed | 64 lowercase hex characters |
 | `image_unavailable` | NX-OS image file missing or empty on the controller | Copy the image into `images/`, or remove `target_nxos`/`image` to configure only |
 | `source_validation_required` | NX-OS running a different release with source checks on | Match `target_nxos` to the running release, or allow the bypass |
-| `invalid_interface` | An interface name, tag slug, description or IPv4 address is invalid | Use one printable line for descriptions; check names and addresses |
+| `invalid_interface` | An interface name, tag slug, label, description or IPv4 address is invalid | Use one printable line for descriptions and labels; check names and addresses |
 | `template_value_missing` | A template uses an interface or address the device lacks | Add it in NetBox, or guard the template with `in interfaces` |
 | `attempt_conflict` | An attempt already exists for this device | Reset the device in the dashboard, then rerun ZTP |
 | `inventory_unavailable` | NetBox unreachable, or the token was rejected | Check `ZTP_NETBOX_URL`, the token and the network path |

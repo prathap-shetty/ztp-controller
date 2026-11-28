@@ -9,12 +9,13 @@ from app.services.hashing import stable_hash
 from app.services.templates import render_template
 
 
-def interface(name, device=1, tags=(), description=""):
+def interface(name, device=1, tags=(), description="", label=""):
     return {
         "id": hash(name) % 1000,
         "name": name,
         "device": {"id": device},
         "description": description,
+        "label": label,
         "tags": [{"id": 1, "name": tag.title(), "slug": tag} for tag in tags],
     }
 
@@ -65,12 +66,28 @@ def test_intent_hash_unchanged_without_extra_interfaces(records, netbox):
     assert "interfaces" not in after.model_dump(mode="json")
 
 
+def test_reads_labelled_interfaces_without_addresses_or_tags(records, netbox):
+    records["interfaces"] += [
+        interface("GigabitEthernet2", label="spine-a-uplink"),
+        interface("GigabitEthernet4"),
+    ]
+    intent = netbox[0].get_device_intent("1")
+    labelled = [(i.name, i.label) for i in intent.interfaces]
+    assert labelled == [("GigabitEthernet2", "spine-a-uplink")]
+    # Unlabelled interfaces serialize without the key, as before label support.
+    records["interfaces"][-2] = interface("Loopback0", tags=["x"])
+    dumped = netbox[0].get_device_intent("1").model_dump(mode="json")
+    assert "label" not in dumped["interfaces"][0]
+    assert DeviceIntent.model_validate(dumped).interfaces[0].label == ""
+
+
 @pytest.mark.parametrize(
     "bad",
     [
         interface("Loopback0", tags=["x"], description="ok\nusername evil"),
         interface("Loop back", tags=["x"]),
         interface("Loopback0", tags=["bad tag"]),
+        interface("Loopback0", label="up\nlink"),
     ],
 )
 def test_unsafe_interface_values_fail_closed(records, netbox, bad):

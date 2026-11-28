@@ -245,9 +245,11 @@ docker compose --env-file .env.lite -f compose.lite.yaml up -d --build ztp-api z
 ### Interface addresses and tags (NetBox)
 
 With NetBox inventory, templates and role files also receive `interfaces`: the
-device's interfaces other than management that have an IPv4 address or a tag,
-keyed by name. Each has `name`, `description`, `tags` (slugs), `ipv4` (all IPv4
-addresses) and `address` (the first one, or none). Addresses carry `.ip`,
+device's interfaces other than management that have an IPv4 address, a tag or a
+label, keyed by name. Each has `name`, `description`, `label`, `tags` (slugs), `ipv4`
+(all IPv4 addresses) and `address` (the first one, or none). NetBox device-type
+interface templates can set labels but not tags, so labels such as `spine-a-uplink`
+mark interfaces on every device built from that type. Addresses carry `.ip`,
 `.netmask`, `.network` and `.prefixlen`, so a NetBox `/24` renders as
 `255.255.255.0`:
 
@@ -256,7 +258,7 @@ addresses) and `address` (the first one, or none). Addresses carry `.ip`,
 interface Loopback0
  ip address {{ interfaces["Loopback0"].address.ip }} {{ interfaces["Loopback0"].address.netmask }}
 {% endif %}
-{% for interface in interfaces.values() if "uplink" in interface.tags %}
+{% for interface in interfaces.values() if interface.label.endswith("-uplink") or "uplink" in interface.tags %}
 interface {{ interface.name }}
  description {{ interface.description }}
 {% endfor %}
@@ -264,7 +266,7 @@ interface {{ interface.name }}
 
 Guard optional interfaces with `in interfaces`: a template that uses an interface
 or address the device lacks fails registration with `template_value_missing`.
-Descriptions must be one line of printable ASCII and names and tag slugs are
+Descriptions and labels must be one line of printable ASCII and names and tag slugs are
 validated; anything else fails with `invalid_interface`. These interfaces are part
 of the saved intent: changing them in NetBox during provisioning stops the attempt
 with `intent_changed`, like other inventory changes. Devices without such

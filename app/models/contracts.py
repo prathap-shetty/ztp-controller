@@ -131,11 +131,13 @@ CONFIG_ONLY_MANAGEMENT = {
 
 
 class InterfaceIntent(Contract):
-    """A non-management interface with IPv4 addresses or tags, for templates."""
+    """A non-management interface with IPv4 addresses, tags or a label, for templates."""
 
     name: Annotated[str, Field(pattern=r"^[A-Za-z][A-Za-z0-9/._:-]{0,63}$")]
     # One printable line: the value is rendered into device configuration.
     description: Annotated[str, Field(max_length=200, pattern=r"^[\x20-\x7e]*$")] = ""
+    # Inventory interface label, for example set by a NetBox device type.
+    label: Annotated[str, Field(max_length=64, pattern=r"^[\x20-\x7e]*$")] = ""
     tags: tuple[Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")], ...] = ()
     ipv4: tuple[IPv4Interface, ...] = ()
 
@@ -143,6 +145,14 @@ class InterfaceIntent(Contract):
     def address(self) -> IPv4Interface | None:
         """The first IPv4 address, or None."""
         return self.ipv4[0] if self.ipv4 else None
+
+    @model_serializer(mode="wrap")
+    def omit_empty_label(self, handler):
+        # Interfaces without a label keep the serialized form they had before.
+        data = handler(self)
+        if not data.get("label"):
+            data.pop("label", None)
+        return data
 
 
 class DeviceIntent(Contract):
