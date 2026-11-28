@@ -1,3 +1,4 @@
+from ipaddress import IPv4Interface
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -12,6 +13,7 @@ from app.models.contracts import (
     DeviceIdentity,
     DeviceIntent,
     InitialConfiguration,
+    InterfaceIntent,
     ManagementAddress,
     SoftwareIntent,
 )
@@ -101,6 +103,61 @@ class NetBoxInventoryProvider(InventoryProvider):
             return result
         except (httpx.HTTPError, ValueError) as exc:
             raise InventoryUnavailable() from exc
+
+    def _list(self, path: str, params: dict) -> list:
+        """All results of a paginated NetBox list."""
+        page, results, visited = self._get(path, params), [], set()
+        for _ in range(100):
+            batch = page.get("results")
+            if not isinstance(batch, list):
+                raise InventoryUnavailable()
+            results.extend(batch)
+            next_url = page.get("next")
+            if not next_url:
+                return results
+            if not isinstance(next_url, str) or next_url in visited:
+                raise InventoryUnavailable()
+            visited.add(next_url)
+            page = self._get(next_url)
+        raise InventoryUnavailable()
+
+    def _interfaces(self, device_id: str, management: str) -> tuple[InterfaceIntent, ...]:
+        """Interfaces other than management that have IPv4 addresses or tags."""
+        records = self._list("dcim/interfaces/", {"device_id": device_id, "limit": 1000})
+        addresses = self._list(
+            "ipam/ip-addresses/", {"device_id": device_id, "family": 4, "limit": 1000}
+        )
+        try:
+            by_name: dict[str, list[IPv4Interface]] = {}
+            for record in addresses:
+                assigned = record.get("assigned_object") or {}
+                if (
+                    record.get("assigned_object_type") != "dcim.interface"
+                    or str((assigned.get("device") or {}).get("id")) != device_id
+                ):
+                    continue
+                by_name.setdefault(assigned["name"], []).append(IPv4Interface(record["address"]))
+            interfaces = []
+            for record in records:
+                name = record["name"]
+                if str(record["device"]["id"]) != device_id or name == management:
+                    continue
+                tags = sorted(tag["slug"] for tag in record.get("tags") or [])
+                ipv4 = sorted(by_name.get(name, []))
+                if tags or ipv4:
+                    interfaces.append(
+                        InterfaceIntent(
+                            name=name,
+                            description=record.get("description") or "",
+                            tags=tags,
+                            ipv4=ipv4,
+                        )
+                    )
+        except (KeyError, TypeError, AttributeError, ValueError) as exc:
+            raise InvalidIntent(
+                "invalid_interface", "NetBox interface field is invalid: " + invalid_field(exc)
+            ) from exc
+        return tuple(sorted(interfaces, key=lambda interface: interface.name))
 
     def get_device_by_serial(self, serial: str) -> DeviceIdentity:
         page = self._get("dcim/devices/", {"serial": serial, "limit": 100})
@@ -194,6 +251,7 @@ class NetBoxInventoryProvider(InventoryProvider):
             ):
                 if failed:
                     raise InvalidIntent("invalid_management_interface", reason)
+            interfaces = self._interfaces(device_id, management["interface"])
             return DeviceIntent(
                 device=device,
                 ztp_enabled=True,
@@ -215,6 +273,7 @@ class NetBoxInventoryProvider(InventoryProvider):
                     image_name=ztp["image"]["filename"],
                     image_checksum=ztp["image"]["sha256"],
                 ),
+                interfaces=interfaces,
             )
         except KeyError as exc:
             raise InvalidIntent(

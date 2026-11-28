@@ -23,6 +23,7 @@ def render_configuration(intent: DeviceIntent, settings: Settings) -> tuple[str,
             hostname=intent.device.name,
             password=settings.admin_password.get_secret_value(),
             management=intent.management.model_dump(mode="json"),
+            interfaces=intent.interface_map(),
         )
     if intent.initial_configuration is None:
         raise InvalidIntent()

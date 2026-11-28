@@ -16,7 +16,10 @@ def test_normalizes_and_filters_context(netbox):
         "/api/dcim/devices/",
         "/api/dcim/devices/1/",
         "/api/ipam/ip-addresses/10/",
+        "/api/dcim/interfaces/",
+        "/api/ipam/ip-addresses/",
     ]
+    assert "interfaces" not in intent.model_dump(mode="json")
     assert calls[0].url.params["serial"] == "FDO12345678"
     with pytest.raises(NotImplementedError):
         provider.update_device_status("1", "active")
