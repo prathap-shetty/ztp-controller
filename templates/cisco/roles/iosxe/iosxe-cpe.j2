@@ -8,7 +8,7 @@ interface Loopback0
 {% endif %}
  ip address {{ loopback.address.ip }} {{ loopback.address.netmask }}
 {% endif %}
-{% for interface in interfaces.values() if "uplink" in interface.tags %}
+{% for interface in interfaces.values() if "spine-uplink" in interface.tags %}
 interface {{ interface.name }}
 {% if interface.description %}
  description {{ interface.description }}
