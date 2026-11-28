@@ -128,8 +128,10 @@ instruction to resume. Never embed lab credentials in this file.
   hashes stay stable. Templates get them by name; `.address.netmask` gives the mask.
   Missing template values fail with `template_value_missing`. Local YAML and InfraHub
   return none yet.
-- Never ship active role files under `templates/`: they apply to every device with that
-  role. Examples live in `examples/roles/`.
+- Active role files under `templates/` are the lab roles `nxos-leaf`, `nxos-spine`,
+  `iosxe-cpe`, `iosxr-wan`, `veos-leaf` and `veos-spine`, committed at the owner's request.
+  They apply to every device with that role slug. Add or change active role files only
+  when asked; generic examples live in `examples/roles/`.
 
 ## IOS XR configuration-only boundaries
 
