@@ -230,7 +230,9 @@ its schema has one. Role
 files use the same variables as the common template (`hostname`, `management`,
 `role`) and are added after the common lines (before `end` on IOS XE, IOS XR and
 EOS). A device without a role, or whose role has no file, gets only the common
-configuration. Start from `examples/roles/nxos/`. Keep secrets out of role files.
+configuration. Start from `examples/roles/`. The repository ships active lab role
+files for the slugs `nxos-leaf`, `nxos-spine`, `iosxe-cpe`, `iosxr-wan`, `veos-leaf` and
+`veos-spine`; any device with one of these roles gets that file. Keep secrets out of role files.
 
 Templates are built into the API image: rebuild after adding or editing them.
 

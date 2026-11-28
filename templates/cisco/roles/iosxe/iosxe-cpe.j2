@@ -1,0 +1,20 @@
+{# Lab role file for NetBox role slug "iosxe-cpe". Applies to every device with this role. #}
+lldp run
+{% if "Loopback0" in interfaces and interfaces["Loopback0"].address %}
+{% set loopback = interfaces["Loopback0"] %}
+interface Loopback0
+{% if loopback.description %}
+ description {{ loopback.description }}
+{% endif %}
+ ip address {{ loopback.address.ip }} {{ loopback.address.netmask }}
+{% endif %}
+{% for interface in interfaces.values() if "spine-uplink" in interface.tags %}
+interface {{ interface.name }}
+{% if interface.description %}
+ description {{ interface.description }}
+{% endif %}
+{% if interface.address %}
+ ip address {{ interface.address.ip }} {{ interface.address.netmask }}
+{% endif %}
+ no shutdown
+{% endfor %}
