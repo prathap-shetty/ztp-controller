@@ -41,6 +41,7 @@ class ConfigOnlyAdapter:
             hostname=intent.device.name,
             password=settings.admin_password.get_secret_value(),
             management=intent.management,
+            interfaces=intent.interface_map(),
         )
         bootstrap = getattr(settings, self.bootstrap_setting)
         return self.manifest_type(

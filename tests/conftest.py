@@ -17,10 +17,14 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 @pytest.fixture
 def records():
-    return {
+    loaded = {
         name: json.loads((FIXTURES / f"{name}.json").read_text())
         for name in ("device", "ip", "observed")
     }
+    # Device interface and IPv4 lists; the fixture device has only mgmt0.
+    loaded["interfaces"] = [{"id": 20, "name": "mgmt0", "device": {"id": 1}, "tags": []}]
+    loaded["addresses"] = [loaded["ip"]]
+    return loaded
 
 
 @pytest.fixture
@@ -35,6 +39,8 @@ def netbox(records):
             "/api/dcim/devices/": {"results": [records["device"]], "next": None},
             "/api/dcim/devices/1/": records["device"],
             "/api/ipam/ip-addresses/10/": records["ip"],
+            "/api/dcim/interfaces/": {"results": records["interfaces"], "next": None},
+            "/api/ipam/ip-addresses/": {"results": records["addresses"], "next": None},
         }
         return httpx.Response(200, json=paths[request.url.path])
 

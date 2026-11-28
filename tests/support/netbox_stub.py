@@ -19,6 +19,11 @@ class Handler(BaseHTTPRequestHandler):
             "/api/dcim/devices/": {"results": [device], "next": None},
             "/api/dcim/devices/1/": device,
             "/api/ipam/ip-addresses/10/": ip,
+            "/api/dcim/interfaces/": {
+                "results": [{"id": 20, "name": "mgmt0", "device": {"id": 1}, "tags": []}],
+                "next": None,
+            },
+            "/api/ipam/ip-addresses/": {"results": [ip], "next": None},
         }
         result = resources.get(urlsplit(self.path).path)
         if result is None:

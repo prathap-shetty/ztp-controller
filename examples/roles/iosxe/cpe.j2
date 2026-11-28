@@ -1,0 +1,23 @@
+{# Example only. Copy to templates/cisco/roles/iosxe/cpe.j2 and rebuild the API
+   image to apply it to IOS XE devices whose NetBox role slug is "cpe".
+   interfaces holds the device's NetBox interfaces, other than management, that
+   have an IPv4 address or a tag. Guard optional interfaces with "in interfaces":
+   using a missing one fails registration with template_value_missing. #}
+{% if "Loopback0" in interfaces and interfaces["Loopback0"].address %}
+{% set loopback = interfaces["Loopback0"] %}
+interface Loopback0
+{% if loopback.description %}
+ description {{ loopback.description }}
+{% endif %}
+ ip address {{ loopback.address.ip }} {{ loopback.address.netmask }}
+{% endif %}
+{% for interface in interfaces.values() if "uplink" in interface.tags %}
+interface {{ interface.name }}
+{% if interface.description %}
+ description {{ interface.description }}
+{% endif %}
+{% if interface.address %}
+ ip address {{ interface.address.ip }} {{ interface.address.netmask }}
+{% endif %}
+ no shutdown
+{% endfor %}

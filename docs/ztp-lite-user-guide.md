@@ -240,6 +240,35 @@ cp examples/roles/nxos/leaf.j2 templates/cisco/roles/nxos/leaf.j2
 docker compose --env-file .env.lite -f compose.lite.yaml up -d --build ztp-api ztp-worker
 ```
 
+### Interface addresses and tags (NetBox)
+
+With NetBox inventory, templates and role files also receive `interfaces`: the
+device's interfaces other than management that have an IPv4 address or a tag,
+keyed by name. Each has `name`, `description`, `tags` (slugs), `ipv4` (all IPv4
+addresses) and `address` (the first one, or none). Addresses carry `.ip`,
+`.netmask`, `.network` and `.prefixlen`, so a NetBox `/24` renders as
+`255.255.255.0`:
+
+```jinja
+{% if "Loopback0" in interfaces %}
+interface Loopback0
+ ip address {{ interfaces["Loopback0"].address.ip }} {{ interfaces["Loopback0"].address.netmask }}
+{% endif %}
+{% for interface in interfaces.values() if "uplink" in interface.tags %}
+interface {{ interface.name }}
+ description {{ interface.description }}
+{% endfor %}
+```
+
+Guard optional interfaces with `in interfaces`: a template that uses an interface
+or address the device lacks fails registration with `template_value_missing`.
+Descriptions must be one line of printable ASCII and names and tag slugs are
+validated; anything else fails with `invalid_interface`. These interfaces are part
+of the saved intent: changing them in NetBox during provisioning stops the attempt
+with `intent_changed`, like other inventory changes. Devices without such
+interfaces keep their previous intent. Local YAML and InfraHub provide no
+interfaces yet, so `interfaces` is empty there. See `examples/roles/iosxe/cpe.j2`.
+
 The role and role file are part of the saved attempt. Changing a device's role
 or a role file does not change an existing attempt; reset the device to apply it.
 

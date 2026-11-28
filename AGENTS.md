@@ -123,6 +123,11 @@ instruction to resume. Never embed lab credentials in this file.
   `roles/<platform>/<role>.j2` beside it when present. Slugs outside
   `[a-z0-9][a-z0-9_-]*` never select a file. Without a role file, output and template
   revision are those of the common template.
+- NetBox intent carries `interfaces`: non-management interfaces with IPv4 addresses
+  or tags (name, description, tag slugs, IPv4), sorted, omitted when empty so other
+  hashes stay stable. Templates get them by name; `.address.netmask` gives the mask.
+  Missing template values fail with `template_value_missing`. Local YAML and InfraHub
+  return none yet.
 - Never ship active role files under `templates/`: they apply to every device with that
   role. Examples live in `examples/roles/`.
 
