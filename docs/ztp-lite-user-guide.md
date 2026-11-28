@@ -234,6 +234,18 @@ configuration. Start from `examples/roles/`. The repository ships active lab rol
 files for the slugs `nxos-leaf`, `nxos-spine`, `iosxe-cpe`, `iosxr-wan`, `veos-leaf` and
 `veos-spine`; any device with one of these roles gets that file. Keep secrets out of role files.
 
+| Role slug | File | Adds |
+|---|---|---|
+| `nxos-leaf` | `templates/cisco/roles/nxos/nxos-leaf.j2` | `feature lacp`, `lldp`, `interface-vlan`; uplinks routed (`no switchport`, CIDR address, description); descriptions on other interfaces |
+| `nxos-spine` | `templates/cisco/roles/nxos/nxos-spine.j2` | `feature bgp`, `feature lldp` |
+| `iosxe-cpe` | `templates/cisco/roles/iosxe/iosxe-cpe.j2` | `lldp run`; Loopback0 and uplinks with address and dotted mask, description |
+| `iosxr-wan` | `templates/cisco/roles/iosxr/iosxr-wan.j2` | `lldp` |
+| `veos-leaf` | `templates/arista/roles/eos/veos-leaf.j2` | `vlan 10` named `SERVERS` |
+| `veos-spine` | `templates/arista/roles/eos/veos-spine.j2` | `ip routing` |
+
+In `nxos-leaf` and `iosxe-cpe`, an uplink is an interface whose label ends in `-uplink`
+or that is tagged `spine-uplink`, `spine-a-uplink` or `spine-b-uplink` (see below).
+
 Templates are built into the API image: rebuild after adding or editing them.
 
 ```bash

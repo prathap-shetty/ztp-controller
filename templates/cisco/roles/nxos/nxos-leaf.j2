@@ -15,3 +15,8 @@ interface {{ interface.name }}
 {% endif %}
   no shutdown
 {% endfor %}
+{# Other interfaces: the NetBox description only. #}
+{% for interface in interfaces.values() if interface.description and not (interface.label.endswith("-uplink") or interface.tags | select("in", uplink_tags) | list) %}
+interface {{ interface.name }}
+  description {{ interface.description }}
+{% endfor %}
