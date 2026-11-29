@@ -231,6 +231,31 @@ Assign IPv4 addresses to the interface as usual; the prefix length becomes the
 subnet mask. Keep descriptions to one printable line. The token needs read access
 to interfaces and IP addresses, as for management.
 
+### Assigning unknown serials (optional)
+
+A device whose serial is not in NetBox fails with `serial_not_found`. The
+controller lists those serials, with the vendor, platform and model each device
+reported, on a read-only feed:
+
+```text
+GET /api/v1/unknown-devices
+Authorization: Bearer <ZTP_UNKNOWN_DEVICES_TOKEN>
+```
+
+Set `ZTP_UNKNOWN_DEVICES_TOKEN` (24+ characters, different from the dashboard
+token) to enable it; blank returns 404. A serial leaves the feed once it
+registers. Up to 200 serials are listed, newest first.
+
+The NetBox custom script `assign_ztp_serial.py` (netbox-custom-scripts) reads
+this feed. Choose a serial and a device, and the script writes the serial to the
+device; the next ZTP attempt matches. It needs no plugin. Set
+`ZTP_CONTROLLER_URL` and `ZTP_UNKNOWN_DEVICES_TOKEN` in the NetBox container
+environment.
+
+The controller still never writes to NetBox. Reported serials come from
+unauthenticated devices, so check the chassis label or console before
+assigning one. vEOS/cEOS report the system MAC as the serial.
+
 ## 5. Config context merging
 
 NetBox merges **every** config context that matches a device with its local
@@ -271,7 +296,7 @@ model and platform, the failed step and a reason. Common ones:
 
 | Code | Meaning | Fix in NetBox |
 |---|---|---|
-| `serial_not_found` | No device with this serial | Add the device, or correct the serial |
+| `serial_not_found` | No device with this serial | Add the device, correct the serial, or assign it with `assign_ztp_serial.py` |
 | `not_eligible` at `inventory_lookup` | More than one device with this serial | Remove the duplicate |
 | `platform_missing` | Device has no platform | Set the platform |
 | `platform_mismatch` | Platform slug not one of the configured slugs, or wrong OS | Set the right platform, or the matching `ZTP_*_PLATFORM_SLUG` |

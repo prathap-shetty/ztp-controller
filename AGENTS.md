@@ -57,6 +57,10 @@ on virtual devices: Nexus 9000v 10.5(4)/10.4(3), Catalyst 8000V 17.04.01a, XRv 9
   action-header checks and stale-attempt protection on the reset endpoint.
 - Dashboard login uses a static environment token and an authenticated cookie.
   Do not expose raw tokens, passwords, configurations or inventory error bodies.
+- `GET /api/v1/unknown-devices` (`app/unknown_devices.py`) lists `serial_not_found` serials
+  with reported vendor/platform/model for a NetBox script to assign. Separate bearer token
+  `ZTP_UNKNOWN_DEVICES_TOKEN` (blank disables it); read-only; failures older than an
+  attempt for that serial (including archived ones) are omitted. The controller never writes inventory.
 - Lite uses HTTP/password login and manual post-boot verification by default. Configuration
   staged does not mean the device rebooted successfully or was independently
   verified. Do not label it verified without evidence.

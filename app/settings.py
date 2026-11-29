@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     bootstrap_path: Path = Path("poap/cisco/nxos.py")
     dashboard_token: SecretStr | None = None
     dashboard_secure_cookie: bool = True
+    # Bearer token for the read-only unknown-device feed; blank disables the feed.
+    unknown_devices_token: SecretStr | None = None
     lite_mode: bool = False
     # Opt-in Lite post-provisioning check: ping, SSH login, identity and configuration.
     lite_verification: bool = False
@@ -85,6 +87,12 @@ class Settings(BaseSettings):
     def validate_configuration(self):
         if self.dashboard_token and len(self.dashboard_token.get_secret_value()) < 24:
             raise ValueError("Dashboard token must contain at least 24 characters")
+        if self.unknown_devices_token:
+            feed = self.unknown_devices_token.get_secret_value()
+            if len(feed) < 24 or any(c.isspace() for c in feed):
+                raise ValueError("Unknown-device token must be 24+ characters without whitespace")
+            if self.dashboard_token and feed == self.dashboard_token.get_secret_value():
+                raise ValueError("Unknown-device token must differ from the dashboard token")
         if self.inventory_provider == "infrahub":
             import re
 

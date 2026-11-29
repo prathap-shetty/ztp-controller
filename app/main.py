@@ -22,6 +22,7 @@ from app.services.images import open_image
 from app.services.rendering import configuration_manifest
 from app.services.workflow import device_event
 from app.settings import Settings
+from app.unknown_devices import router as unknown_devices_router
 from app.vendors.arista_eos import AristaEosAdapter
 from app.vendors.cisco_iosxe import CiscoIosxeAdapter
 from app.vendors.cisco_iosxr import CiscoIosxrAdapter
@@ -268,4 +269,5 @@ def create_app(settings: Settings | None = None, provider=None, engine=None) -> 
 
     app.include_router(dashboard_auth_router)
     app.include_router(dashboard_router)
+    app.include_router(unknown_devices_router)
     return app
