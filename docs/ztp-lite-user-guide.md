@@ -21,6 +21,10 @@ disables the UI. The switch admin password must be 8–128 characters from
 `A-Za-z0-9!@%_+=.-` and meet the device's own password policy. Use a URL-safe database
 password because it is embedded in the database connection URL.
 
+Optional: set `ZTP_UNKNOWN_DEVICES_TOKEN` (`openssl rand -hex 32`, different from the
+dashboard token) to let the NetBox script `assign_ztp_serial.py` read serials that
+failed with `serial_not_found`. Blank disables that feed.
+
 ## 2. Prepare your image and bootstrap
 
 Copy your licensed NX-OS image to `images/` or set `ZTP_IMAGE_DIR` to a large host
@@ -110,6 +114,12 @@ Compose mounts the existing `catalog/` directory by default, so NetBox needs no
 placeholder `lite.json`. With local YAML, generate `catalog/lite.json` in that
 directory. An existing `ZTP_CATALOG_FILE=/path/to/catalog.json` file mount is also
 supported. Recreate containers after upgrading Compose or changing these settings.
+
+A device not yet in NetBox fails with `serial_not_found`, and the dashboard shows the
+serial and model it reported. Copy them into NetBox, or, with
+`ZTP_UNKNOWN_DEVICES_TOKEN` set, run the NetBox custom script `assign_ztp_serial.py`
+(netbox-custom-scripts): it lists those serials and writes the chosen one to a device.
+Verify the serial on the chassis before assigning it; devices report it unauthenticated.
 
 For the complete NetBox checklist per platform, see the
 [NetBox inventory guide](netbox-inventory.md). For InfraHub, follow the

@@ -249,8 +249,9 @@ registers. Up to 200 serials are listed, newest first.
 The NetBox custom script `assign_ztp_serial.py` (netbox-custom-scripts) reads
 this feed. Choose a serial and a device, and the script writes the serial to the
 device; the next ZTP attempt matches. It needs no plugin. Set
-`ZTP_CONTROLLER_URL` and `ZTP_UNKNOWN_DEVICES_TOKEN` in the NetBox container
-environment.
+`ZTP_CONTROLLER_URL` (the controller Nginx, for example `http://10.10.10.1`) and
+`ZTP_UNKNOWN_DEVICES_TOKEN` in the NetBox container environment. See
+`scripts/ASSIGN_ZTP_SERIAL.md` in netbox-custom-scripts.
 
 The controller still never writes to NetBox. Reported serials come from
 unauthenticated devices, so check the chassis label or console before
