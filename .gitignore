@@ -24,3 +24,6 @@ catalog/lite.json
 
 # Local course material, not committed
 docs/ztp-lite-course-guide.md
+
+# Local DC3 lab backups and notes, not committed (contain lab configuration)
+docs/dc3-lab-backups/
